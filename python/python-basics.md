@@ -5,6 +5,9 @@
 - [ ] copy() on lists and stuff
 - getsizeof
 - stdin/stdout
+- [ ] function args and kwargs spreading and stuff
+- sys.path.append(os.path.dirname(**file**))
+- [ ] special variable like **file**
 
 ```python
 my_list = [1, 2, 5]

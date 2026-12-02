@@ -1,5 +1,23 @@
 # OOP
 
+## Todo
+
+### This thing
+
+```python
+class Stats:
+    instance = None
+
+    def __new__(cls) -> Stats:
+        if cls.instance is None:
+            cls.instance = super(Stats, cls).__new__(cls)
+        return cls.instance
+
+    def __init__(self) -> None:
+        if getattr(self, "_initialized", False):
+            return
+```
+
 ## Python Classes and Objects
 
 **Class Definition**: A class is a blueprint for creating objects. It defines the behavior an object will have through its attributes and methods. Here is a basic example of a class definition in Python:
@@ -15,7 +33,7 @@ class Dog:
 ```
 
 - **Class Names**: By convention, class names use PascalCase: each word starts with a capital letter and there are no underscores, as in Dog or ShoppingCart.
-- **The `__init__()` Method**: Python calls __init__() automatically every time you create a new object. It's used to set up the object's initial attributes.
+- **The `__init__()` Method**: Python calls **init**() automatically every time you create a new object. It's used to set up the object's initial attributes.
 - **The `self` Parameter**: self refers to the specific object the method is working on. Python passes it automatically when you call a method on an object, so you don't write it in the call. self is the conventional name, but it's always the first parameter of an instance method.
 - **Creating Objects**: Objects are instances of a class. They are created by calling the class with the necessary arguments.
 
@@ -38,7 +56,7 @@ object_name2.method_name()
 
 ### Attributes
 
-- **Instance Attributes**: Usually defined in __init__() using self, and unique to each object.
+- **Instance Attributes**: Usually defined in **init**() using self, and unique to each object.
 - **Class Attributes**: Defined directly inside the class and shared by all instances.
 
 ```python
@@ -57,13 +75,13 @@ print(jack.species)  # French Bulldog
 
 - **Handling Attributes Dynamically**: Sometimes the attribute name is only known at runtime, for example when it comes from user input or a loop. In that case you can't write object.name, so you use functions that take the name as a string:
 
-    - `getattr(obj, name)` returns the attribute's value. It raises an `AttributeError` if the attribute doesn't exist, unless you pass a default value as a third argument.
+  - `getattr(obj, name)` returns the attribute's value. It raises an `AttributeError` if the attribute doesn't exist, unless you pass a default value as a third argument.
 
-    - `setattr(obj, name, value)` creates or updates an attribute.
+  - `setattr(obj, name, value)` creates or updates an attribute.
 
-    - `hasattr(obj, name)` returns True if the attribute exists, otherwise False.
+  - `hasattr(obj, name)` returns True if the attribute exists, otherwise False.
 
-    - `delattr(obj, name)` deletes an attribute.
+  - `delattr(obj, name)` deletes an attribute.
 
 ```python
 class Dog:
@@ -170,13 +188,13 @@ print(book1 == book2)  # True
 
 - **Calling dunder methods indirectly**: You don't need to call dunder methods directly. Instead, Python automatically calls them when certain actions happen. These operations include:
 
-    - **arithmetic operations like addition, subtraction, multiplication, division, and others**. `__add__()` is called for addition, `__sub__()` for subtraction, `__mul__()` for multiplication, and `__truediv__()` for division.
+  - **arithmetic operations like addition, subtraction, multiplication, division, and others**. `__add__()` is called for addition, `__sub__()` for subtraction, `__mul__()` for multiplication, and `__truediv__()` for division.
 
-    - **string operations like concatenation, repetition, formatting, and conversion to text**. `__add__()` is called for concatenation, `__mul__()` for repetition, `__format__()` for formatting, `__str__()` and `__repr__()` for text conversion, and so on.
+  - **string operations like concatenation, repetition, formatting, and conversion to text**. `__add__()` is called for concatenation, `__mul__()` for repetition, `__format__()` for formatting, `__str__()` and `__repr__()` for text conversion, and so on.
 
-    - **comparison operations like equality, less-than, greater-than, and others**. `__eq__()` is called for equality checks, `__lt__()` for less-than, `__gt__()` for greater-than, and so on.
+  - **comparison operations like equality, less-than, greater-than, and others**. `__eq__()` is called for equality checks, `__lt__()` for less-than, `__gt__()` for greater-than, and so on.
 
-    - **iteration operations like making an object iterable and advancing through items**. `__iter__()` is called to return an iterator and `__next__()` to fetch the next item.
+  - **iteration operations like making an object iterable and advancing through items**. `__iter__()` is called to return an iterator and `__next__()` to fetch the next item.
 
 **Example: Shopping Cart**
 
@@ -478,7 +496,7 @@ ConcreteClassOne().abstract_method() # Implementation in ConcreteClassOne
 ### Object Representations
 
 - **`__repr__` Method**: A special method that returns a string representation of an object. Ideally, that string looks like the code used to create the object.
-  + For example, `Employee('Charlie', 'developer')` should be represented as `Employee('Charlie', 'developer')`.
+  - For example, `Employee('Charlie', 'developer')` should be represented as `Employee('Charlie', 'developer')`.
 - **`repr() Function`**: When you call `repr()` on an object, Python calls that object's `__repr__` method under the hood. For strings, `repr()` adds quotes and escapes any characters that need it:
 
 ```python

@@ -4,11 +4,6 @@
 - [ ] os
 - platform
 - [ ] subprocess
-- sys.path.append(os.path.dirname(**file**))
-- [ ] special variable like **file**
-- [ ] file openings
-- [ ] function args and kwargs spreading and stuff
-- [ ] Add the below example, why does this work
 - [ ] sys
 
 # `pathlib` – Paths and Navigation
@@ -776,6 +771,21 @@ file.write_bytes(b"Hello, world!")
 | `.resolve()` | `os.path.realpath()` | Resolve absolute path and symbolic links |
 | `.relative_to()` | `os.path.relpath()` | Get relative path (different behaviour) |
 
+### Getting a File Path with `os`
+
+| Function | Description |
+|---|---|
+| `os.path.abspath(file)` | Get the absolute path of a file |
+| `os.path.realpath(file)` | Get the absolute path, resolving symbolic links |
+| `os.path.basename(file)` | Get the filename (including extension) |
+| `os.path.dirname(file)` | Get the directory containing the file |
+| `os.path.exists(file)` | Check if the file or path exists |
+| `os.path.isfile(file)` | Check if the path is a file |
+| `os.path.getsize(file)` | Get file size in bytes |
+| `os.path.getmtime(file)` | Get last modification time (Unix timestamp) |
+| `os.path.getctime(file)` | Get creation time on Windows / metadata change time on Unix |
+| `os.path.splitext(file)` | Split filename into name and extension |
+
 ### Key differences
 
 | `pathlib` | `os.path` |
@@ -801,3 +811,551 @@ config = os.path.join(home, ".config", "nvim")
 ```
 
 **Remember:** `pathlib` works with `Path` objects, while `os.path` primarily works with strings.
+
+# File Handling
+
+## `open()` and `close`
+
+Python uses the built-in `open()` function to open files.
+
+The `open()` function returns a **file object**. This object gives you methods to read, write, and interact with the file.
+
+When you open a file, Python allocates resources to work with it.
+
+You should close the file when you're finished.
+
+**-- CHANGE --**
+VVVVVVVVVVVVVVV
+Why close files?
+- Releases system resources.
+- Ensures buffered data is flushed when writing.
+- Prevents leaving unnecessary open file handles.
+
+```python
+file = open("example.txt", "r")
+
+content = file.read()
+
+file.close()
+```
+
+## File modes
+
+| Mode | Description |
+|---|---|
+| `"r"` | Read (default). File must exist. |
+| `"w"` | Write. Creates file or overwrites existing file. |
+| `"a"` | Append. Creates file or adds content to the end. |
+| `"x"` | Exclusive creation. Fails if file already exists. |
+| `"b"` | Binary mode. Used with another mode. |
+| `"t"` | Text mode (default). |
+| `"r+"` | Read and write. File must exist. |
+| `"w+"` | Read and write. Overwrites existing file. |
+| `"a+"` | Read and append. Creates file if missing. |
+
+## `with open()` Context managers
+
+This is the recommended way to open files in Python.
+
+```python
+with open("example.txt", "r") as file:
+    content = file.read()
+    print(content)
+```
+
+1. Python opens the file.
+2. The file object is assigned to file.
+3. Your code inside the block executes.
+4. Python automatically closes the file when the block exits.
+
+**Even if an exception occurs, Python still closes the file.**
+
+You don't need to call `file.close()` manually.
+
+## Reading files
+
+### Example file
+
+`example.txt`
+
+```
+Hello, Python!
+Learning file handling.
+This is the third line.
+```
+
+### `read()` - Read the entire file
+
+`read()` reads the entire file and returns its contents as a string `str`.
+
+```python
+from pathlib import Path
+
+file_name = "example.txt"
+
+path_lib = Path(__file__).parent / file_name
+
+with open(path_lib, "r") as file:
+    content = file.read()
+
+print(content)
+```
+
+Specify how many characters to read:
+
+> [!IMPORTANT]
+> Reading moves the file pointer forward. If you call `read()` again, it continues from the current position.
+
+```python
+with open(path_lib, "r") as file:
+    print(file.read(5))
+    print(file.read(5))
+
+# Hello
+# , Pyt
+```
+
+#### `seek()`
+
+You can reset the position using `seek()`
+
+```python
+with open(path_lib, "r") as file:
+    print(file.read(5))
+    print(file.read(5))
+    file.seek(0)
+    print(file.read(5))
+
+# Hello
+# , Pyt
+# Hello
+```
+
+### `readline()` - Read one line
+
+```python
+with open(path_lib, "r") as file:
+    print(file.readline())
+    print(file.readline())
+    file.seek(0)
+    print(file.readline())
+
+# Hello, Python!
+#
+# Learning file handling.
+#
+# Hello, Python!
+```
+
+### `readlines()` - Read all lines into a list
+
+```python
+with open(path_lib, "r") as file:
+    lines = file.readlines()
+
+print(lines)
+# ['Hello, Python!\n', 'Learning file handling.\n', 'This is the third line.\n']
+```
+
+### File iteration
+
+`readlines()` loads all remaining lines into memory at once.
+
+For small files, that's perfectly fine.
+
+For very large files, it can consume a lot of memory.
+
+That's why iterating directly over a file is generally preferable for large files.
+
+```python
+with open(path_lib, "r") as file:
+    for ln_num, line in enumerate(file, start=1):
+        line_stripped = line.rstrip()
+        print(ln_num, line_stripped, sep="\t")
+
+# 1       Hello, Python!
+# 2       Learning file handling.
+# 3       This is the third line.
+```
+
+## Writing to files
+
+### `write()`
+
+```python
+from pathlib import Path
+
+file_name = "write.txt"
+
+path_lib = Path(__file__).parent / file_name
+
+with open(path_lib, "w") as file:
+    file.write("First line\n")
+    file.write("Second Line")
+    file.seek(0)
+    file.write("Change")
+
+# Changeline
+# Second Line
+```
+
+### writelines() - Write multiple strings
+
+```python
+lines = ["First line\n", "Second line\n", "Third line\n"]
+
+with open(path_lib, "w") as file:
+    file.writelines(lines)
+
+# First line
+# Second line
+# Third line
+```
+
+### Append mode
+
+```python
+lines = ["Fourth line\n", "Fifth line\n"]
+
+with open(path_lib, "a") as file:
+    file.writelines(lines)
+
+# BEFORE:
+# First line
+# Second line
+# Third line
+
+# AFTER:
+# First line
+# Second line
+# Third line
+# Fourth line
+# Fifth line
+```
+
+> [!IMPORTANT]
+> append mode writes at the end even if you move the file position using `seek()`.
+
+## File pointers - `tell()` and `seek()`
+
+When Python reads or writes a file, it maintains a position within that file.
+
+This is commonly called the **file pointer** or file position.
+
+### `tell()`
+
+`tell()` returns the current file position.
+
+```python
+with open(path_lib, "r") as file:
+    print(file.tell())
+    file.read(5)
+    print(file.tell())
+    print(type(file.tell()))
+# 0
+# 5
+# <class 'int'>
+```
+
+### `seek()`
+
+`seek()` moves the file pointer.
+
+```python
+with open(path_lib, "r") as file:
+    file.seek(5)
+    print(file.read(5))
+
+# , Pyt
+```
+
+#### Arguments
+
+| Argument | Description |
+|---|---|
+| `offset` | Number of bytes to move |
+| `whence` | Reference position to start from |
+
+`whence` accepts three values:
+
+| Value | Meaning |
+|---|---|
+| `0` | Beginning of the file (default) |
+| `1` | Current position |
+| `2` | End of the file |
+
+```python
+# Notice binary mode
+with open(path_lib, "rb") as file:
+    file.seek(-12, 2)
+    print(file.readline())
+```
+
+### `truncate()`
+
+`truncate()` removes content beyond a specified size.
+
+If no size is provided, `truncate()` uses the current file position.
+
+```python
+with open(path_lib, "r+") as file:
+    file.seek(10)
+    file.truncate()
+
+# BEFORE
+# First line
+# Second line
+# Third line
+# Fourth line
+# Fifth line
+
+# AFTER
+# First line
+```
+
+```python
+with open(path_lib, "r+") as file:
+    file.truncate(10)
+
+# BEFORE
+# First line
+# Second line
+# Third line
+# Fourth line
+# Fifth line
+
+# AFTER
+# First line
+```
+
+## File Object Attributes and Methods
+
+### `name`, `mode`, `closed`
+
+```python
+with open(path_lib, "r") as file:
+    print(file.name)  # /abs/path/to/example.txt
+    print(file.mode)  # r
+    print(file.closed)  # False
+
+print(file.closed)  # True
+```
+
+### File object methods
+
+| Method | Description |
+|---|---|
+| `file.close()` | Closes the file |
+| `file.readable()` | Checks if reading is supported |
+| `file.writable()` | Checks if writing is supported |
+| `file.seekable()` | Checks if seeking is supported |
+| `file.flush()` | Flushes the write buffer |
+| `file.fileno()` | Returns the underlying OS file descriptor |
+| `file.truncate()` | Resizes the file |
+| `file.tell()` | Returns current file position |
+| `file.seek()` | Changes file position |
+
+#### `readable()`, `writeable()`, `seekable()`
+
+```python
+with open(path_lib, "r") as file:
+    print(file.readable())  # True
+    print(file.writable())  # False
+    print(file.seekable())  # True
+```
+
+#### `fileno()`
+
+`fileno()` gets the OS file descriptor.
+
+`os.fstat()` retrieves metadata about the opened file.
+
+```python
+with open(path_lib, "r") as file:
+    file_desc = file.fileno()
+    metadata = os.fstat(file_desc)
+
+print(file_desc)  # 3
+print(metadata)
+# os.stat_result(st_mode=33188, st_ino=14969334, st_dev=16777229, st_nlink=1, st_uid=501, st_gid=20, st_size=63, st_atime=1796178102, st_mtime=1796178101, st_ctime=1796178101)
+```
+
+## Buffering and `flush()`
+
+### `flush()`
+
+Buffering means temporarily storing data in memory before passing it to its destination.
+
+When writing to files, Python can collect multiple small writes in a buffer and send them together.
+
+`flush()` pushes pending data from Python's I/O buffer to the underlying operating system.
+
+**Important**: `flush()` doesn't guarantee that data has physically reached the storage device. The OS may still cache it.
+
+```python
+import os
+
+with open("example.txt", "w", encoding="utf-8") as file:
+    file.write("Important data")
+
+    file.flush()
+    os.fsync(file.fileno())
+```
+
+| Operation | What happens |
+|---|---|
+| `write()` | Writes data to the file object's I/O stream |
+| `flush()` | Pushes Python-buffered data to the OS |
+| `os.fsync()` | Requests synchronization with storage |
+
+### `os.fsync()`
+
+`fsync()` requests that the OS synchronize the file's data and required metadata with storage.
+
+`fsync` stands for **file synchronization**.
+
+## Using `pathlib` with `open()`
+
+Methods such as `Path.read_text()`, `Path.write_text()`, `Path.read_bytes()`, and `Path.write_bytes()` handle opening and closing the file internally.
+
+### `Path.open()`
+
+```python
+from pathlib import Path
+
+file_name = "example.txt"
+
+path = Path(__file__).parent / file_name
+
+with path.open("r", encoding="utf-8") as file:
+    content = file.read()
+
+print(content)
+# Hello, Python!
+# Learning file handling.
+# This is the third line.
+```
+
+### `read_text()`
+
+Read an entire text file
+
+```python
+from pathlib import Path
+
+file_name = "example.txt"
+
+path = Path(__file__).parent / file_name
+
+content = path.read_text(encoding="utf-8")
+
+print(content)
+```
+
+### `write_text()`
+
+Write text to a file
+
+This creates the file if it doesn't exist or overwrites it if it does.
+
+```python
+file_name = "write.txt"
+
+path = Path(__file__).parent / file_name
+
+path.write_text("Using Path.write_text to write this", encoding="utf-8")
+```
+
+### Binary shortcuts
+
+`pathlib` also supports binary operations.
+
+#### `read_bytes()`
+
+```python
+# This returns a `bytes` object.
+data = path.read_bytes()
+
+for byte in data:
+    print(format(byte, "02X"), end=" ")
+# 55 73 69 6E 67 20 50 ...
+
+print("")
+
+for byte in data:
+    print(format(byte - 1, "02X"), end=" ")
+
+# 54 72 68 6D 66 1F 4F ...
+```
+
+#### `write_bytes()`
+```python
+from pathlib import Path
+
+file_name = "write.txt"
+
+path = Path(__file__).parent / file_name
+backup_file = Path(__file__).parent / f"{file_name}.bak"
+
+# Read data from write.txt
+data = path.read_bytes()
+# Create backup - write.txt.bak
+backup_file.write_bytes(data)
+
+# Change bytes
+data_changed = bytearray()
+for byte in data:
+    byte -= 1
+    data_changed.append(byte)
+
+# Write to write.txt
+path.write_bytes(data_changed)
+
+# write.txt
+# Gdkkneqnlvqhsd-sws
+
+# write.txt.bak
+# Hello from write.txt
+```
+
+## File errors and exception handling
+
+```python
+from pathlib import Path
+
+file_name = "write.txt"
+
+path = Path(__file__).parent / file_name
+
+try:
+    with open(path, "r") as file:
+        content = file.read()
+except FileNotFoundError as error:
+    print(f"File not found: {error.filename}")
+
+except PermissionError:
+    print("Permission denied.")
+```
+
+```python
+file_name = "missing.txt"
+
+path = Path(__file__).parent / file_name
+
+if not path.exists():
+    raise FileNotFoundError("The requested file does not exist.")
+```
+
+| Exception | Description | Example situation |
+|---|---|---|
+| `FileNotFoundError` | File or directory doesn't exist | Opening a missing file |
+| `PermissionError` | Insufficient permissions | Reading a protected file |
+| `IsADirectoryError` | Expected a file, got a directory | Opening a directory as a file |
+| `NotADirectoryError` | Expected a directory, got a file | Accessing a file as a directory |
+| `FileExistsError` | File already exists | Creating a file using `"x"` mode |
+| `OSError` | General operating-system error | Disk or filesystem problems |
+| `UnicodeDecodeError` | Bytes cannot be decoded using the selected encoding | Reading invalid UTF-8 data |
+| `UnicodeEncodeError` | Text cannot be encoded using the selected encoding | Encoding unsupported characters |
+| `ValueError` | Invalid operation or object state | Performing an operation on a closed file |
+| `TypeError` | Incorrect data type | Passing an integer where a string is expected |
+| `IsADirectoryError` | Attempting a file operation on a directory | Writing to a directory path |
