@@ -235,6 +235,122 @@ print(len(cart))        # 1
 print('Laptop' in cart) # True
 ```
 
+### Operator overloading
+
+#### 1. Arithmetic operators
+
+| Syntax   | Dunder method    | Description           |
+| -------- | ---------------- | --------------------- |
+| `a + b`  | `__add__()`      | Addition              |
+| `a - b`  | `__sub__()`      | Subtraction           |
+| `a * b`  | `__mul__()`      | Multiplication        |
+| `a / b`  | `__truediv__()`  | True division         |
+| `a // b` | `__floordiv__()` | Floor division        |
+| `a % b`  | `__mod__()`      | Modulo                |
+| `a ** b` | `__pow__()`      | Exponentiation        |
+| `a @ b`  | `__matmul__()`   | Matrix multiplication |
+
+#### 2. Comparison operators
+
+| Syntax   | Dunder method | Description           |
+| -------- | ------------- | --------------------- |
+| `a == b` | `__eq__()`    | Equality              |
+| `a != b` | `__ne__()`    | Inequality            |
+| `a < b`  | `__lt__()`    | Less than             |
+| `a <= b` | `__le__()`    | Less than or equal    |
+| `a > b`  | `__gt__()`    | Greater than          |
+| `a >= b` | `__ge__()`    | Greater than or equal |
+
+#### 3. Bitwise operators
+
+| Syntax   | Dunder method  | Description |
+| -------- | -------------- | ----------- |
+| `a & b`  | `__and__()`    | Bitwise AND |
+| `a \| b` | `__or__()`     | Bitwise OR  |
+| `a ^ b`  | `__xor__()`    | Bitwise XOR |
+| `~a`     | `__invert__()` | Bitwise NOT |
+| `a << b` | `__lshift__()` | Left shift  |
+| `a >> b` | `__rshift__()` | Right shift |
+
+#### 4. In-place operators
+
+| Syntax    | Dunder method     | Description             |
+| --------- | ----------------- | ----------------------- |
+| `a += b`  | `__iadd__()`      | In-place addition       |
+| `a -= b`  | `__isub__()`      | In-place subtraction    |
+| `a *= b`  | `__imul__()`      | In-place multiplication |
+| `a /= b`  | `__itruediv__()`  | In-place division       |
+| `a //= b` | `__ifloordiv__()` | In-place floor division |
+| `a %= b`  | `__imod__()`      | In-place modulo         |
+| `a **= b` | `__ipow__()`      | In-place exponentiation |
+
+#### 5. Built-in functions
+
+| Syntax              | Dunder method   | Description               |
+| ------------------- | --------------- | ------------------------- |
+| `len(obj)`          | `__len__()`     | Returns length            |
+| `str(obj)`          | `__str__()`     | String representation     |
+| `repr(obj)`         | `__repr__()`    | Developer representation  |
+| `bytes(obj)`        | `__bytes__()`   | Bytes representation      |
+| `bool(obj)`         | `__bool__()`    | Boolean value             |
+| `int(obj)`          | `__int__()`     | Integer conversion        |
+| `float(obj)`        | `__float__()`   | Float conversion          |
+| `complex(obj)`      | `__complex__()` | Complex number conversion |
+| `round(obj)`        | `__round__()`   | Rounding                  |
+| `abs(obj)`          | `__abs__()`     | Absolute value            |
+| `hash(obj)`         | `__hash__()`    | Hash value                |
+| `format(obj, spec)` | `__format__()`  | Custom formatting         |
+
+#### 6. Iteration and containers
+
+| Syntax               | Dunder method    | Description           |
+| -------------------- | ---------------- | --------------------- |
+| `iter(obj)`          | `__iter__()`     | Returns iterator      |
+| `next(obj)`          | `__next__()`     | Returns next item     |
+| `obj[index]`         | `__getitem__()`  | Gets item             |
+| `obj[index] = value` | `__setitem__()`  | Sets item             |
+| `del obj[index]`     | `__delitem__()`  | Deletes item          |
+| `value in obj`       | `__contains__()` | Membership test       |
+| `reversed(obj)`      | `__reversed__()` | Reverse iterator      |
+| `obj[start:stop]`    | `__getitem__()`  | Slicing               |
+| `obj()`              | `__call__()`     | Makes object callable |
+
+#### 7. Context managers
+
+| Syntax            | Dunder method  | Description         |
+| ----------------- | -------------- | ------------------- |
+| `with obj:`       | `__enter__()`  | Enters context      |
+| `with obj:`       | `__exit__()`   | Exits context       |
+| `async with obj:` | `__aenter__()` | Async context entry |
+| `async with obj:` | `__aexit__()`  | Async context exit  |
+
+#### 8. Object lifecycle and attributes
+
+| Syntax / operation     | Dunder method        | Description                |
+| ---------------------- | -------------------- | -------------------------- |
+| `MyClass()`            | `__new__()`          | Creates instance           |
+| `MyClass()`            | `__init__()`         | Initializes instance       |
+| Object cleanup         | `__del__()`          | Finalizer                  |
+| `obj.attr`             | `__getattribute__()` | Attribute access           |
+| `obj.attr`             | `__getattr__()`      | Missing attribute fallback |
+| `obj.attr = value`     | `__setattr__()`      | Attribute assignment       |
+| `del obj.attr`         | `__delattr__()`      | Attribute deletion         |
+| `dir(obj)`             | `__dir__()`          | Custom attribute listing   |
+| `isinstance(obj, cls)` | `__class__`          | Object's class attribute   |
+
+#### 9. Numeric and mathematical methods
+
+| Syntax                  | Dunder method  | Description              |
+| ----------------------- | -------------- | ------------------------ |
+| `-obj`                  | `__neg__()`    | Unary negative           |
+| `+obj`                  | `__pos__()`    | Unary positive           |
+| `obj` (truth testing)   | `__bool__()`   | Truth value              |
+| `divmod(a, b)`          | `__divmod__()` | Quotient and remainder   |
+| `pow(a, b)`             | `__pow__()`    | Exponentiation           |
+| `a + b` (right operand) | `__radd__()`   | Reflected addition       |
+| `a - b` (right operand) | `__rsub__()`   | Reflected subtraction    |
+| `a * b` (right operand) | `__rmul__()`   | Reflected multiplication |
+
 ### Objects Working Together
 
 - **Passing Objects as Arguments**: Objects can be passed to other classes' constructors, just like numbers or strings.
