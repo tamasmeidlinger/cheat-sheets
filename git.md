@@ -66,8 +66,6 @@ The log will, by default, show a list of commits of the current branch.
 
 ### Differences
 
-Local diffs
-
 ```bash
 # Show all differences
 git diff
@@ -78,6 +76,57 @@ git diff --name-only
 # Show only staged changes
 git diff --staged
 ```
+
+#### Compare files between commits
+
+```bash
+git diff <commit1> <commit2> -- <file>
+```
+- Shows differences in a specific file between two commits.
+- `-- <file>` limits the diff to that file.
+
+```bash
+git diff HEAD~1 HEAD -- file.py
+```
+- Compares the previous commit (`HEAD~1`) with the current commit (`HEAD`).
+
+#### Comparison direction
+
+```bash
+git diff A B
+```
+- `-` = content in A (old version).
+- `+` = content in B (new version).
+
+Reversing the commits reverses the diff:
+
+```bash
+git diff B A
+```
+
+#### Diff symbols
+
+| Symbol | Meaning |
+|---|---|
+| `@@` | Start/end of a diff hunk header |
+| `-` | Removed line (old version) |
+| `+` | Added line (new version) |
+| ` ` | Unchanged context line |
+
+#### Hunk header
+
+Example:
+
+```diff
+@@ -154,7 +153,7 @@
+```
+
+- `-154,7`: Old file, starting at line 154, covering 7 lines.
+- `+153,7`: New file, starting at line 153, covering 7 lines.
+- Numbers after commas represent the number of lines, not the ending line.
+
+- `-1,5` → Old version: starts at line 1, contains 5 lines.
+- `+1,6` → New version: starts at line 1, contains 6 lines.
 
 Remote diffs
 
@@ -292,6 +341,10 @@ git push -u origin main
 >
 > `-u` tells Git to save the tracking relationship after the push succeeds.
 
+### `git push -u origin branch-name`
+
+Use `git push -u origin branch-name` when pushing a new local branch to a remote for the first time.
+
 ### Rename local and remote branch
 
 Rename local branch
@@ -370,7 +423,16 @@ A merge commit is automatically created in the local repository when executing a
 
 ![Image: If there is no conflict, the commit will merge automatically.](images/git-pull-4.png)
 
-### Rebase Fails Due to Differences in Commit History
+### `git pull --rebase`
+
+Use `git pull --rebase` when you want to update your local branch with remote changes without creating an unnecessary merge commit, especially when your local and remote branches have diverged (you have unpushed local commits, while new commits exist on the remote).
+
+Or
+
+### `git push --force-with-lease`
+
+#### Example usage when:
+1. Rebase Fails Due to Differences in Commit History
 
 `--force-with-lease` is safer than `--force`: it refuses to overwrite the remote branch if someone else has pushed changes you haven't fetched.
 
