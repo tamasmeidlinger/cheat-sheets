@@ -82,12 +82,14 @@ git diff --staged
 ```bash
 git diff <commit1> <commit2> -- <file>
 ```
+
 - Shows differences in a specific file between two commits.
 - `-- <file>` limits the diff to that file.
 
 ```bash
 git diff HEAD~1 HEAD -- file.py
 ```
+
 - Compares the previous commit (`HEAD~1`) with the current commit (`HEAD`).
 
 #### Comparison direction
@@ -95,6 +97,7 @@ git diff HEAD~1 HEAD -- file.py
 ```bash
 git diff A B
 ```
+
 - `-` = content in A (old version).
 - `+` = content in B (new version).
 
@@ -106,12 +109,12 @@ git diff B A
 
 #### Diff symbols
 
-| Symbol | Meaning |
-|---|---|
-| `@@` | Start/end of a diff hunk header |
-| `-` | Removed line (old version) |
-| `+` | Added line (new version) |
-| ` ` | Unchanged context line |
+| Symbol | Meaning                         |
+| ------ | ------------------------------- |
+| `@@`   | Start/end of a diff hunk header |
+| `-`    | Removed line (old version)      |
+| `+`    | Added line (new version)        |
+| ` `    | Unchanged context line          |
 
 #### Hunk header
 
@@ -432,6 +435,7 @@ Or
 ### `git push --force-with-lease`
 
 #### Example usage when:
+
 1. Rebase Fails Due to Differences in Commit History
 
 `--force-with-lease` is safer than `--force`: it refuses to overwrite the remote branch if someone else has pushed changes you haven't fetched.
