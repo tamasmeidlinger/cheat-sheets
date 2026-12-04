@@ -694,3 +694,21 @@ The result is:
 ```
 A---B---C---X---D'---E'  main, feature
 ```
+
+# Copy specific file(s) from one Git branch to another
+
+1. Switch to the branch that should receive the files:
+
+```bash
+git switch <destination-branch>
+```
+
+2. Copy the file versions from the source branch:
+
+```bash
+git restore --source <source-branch> -- path/to/file path/to/another-file
+```
+
+```bash
+git restore --source feature_x -- src/location/bryggen/bryggen.py src/room.py
+```

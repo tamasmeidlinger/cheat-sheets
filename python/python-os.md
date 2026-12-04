@@ -5,37 +5,38 @@
 - platform
 - [ ] subprocess
 - [ ] sys
+- [ ] os.fstat stuff
 
 # `pathlib` – Paths and Navigation
 
 ## Quick reference
 
-| Method / Attribute | Description |
-|---|---|
-| `Path.cwd()` | Get current working directory |
-| `Path.home()` | Get current user's home directory |
-| `Path(__file__)` | Get path to current Python file |
-| `Path.resolve()` | Resolve path into an absolute, normalized path |
-| `.exists()` | Check if path exists |
-| `.is_dir()` | Check if path is a directory |
-| `.is_file()` | Check if path is a file |
-| `.name` | Get final path component |
-| `.parent` | Get immediate parent directory |
-| `.parents` | Get all parent directories |
-| `.parts` | Get all path components as a tuple |
-| `.suffix` | Get file extension |
-| `.stem` | Get filename without extension |
-| `.iterdir()` | Iterate over immediate directory contents |
-| `.glob()` | Find matching entries in immediate directory |
-| `.rglob()` | Find matching entries recursively |
-| `.match()` | Check whether path matches a pattern |
-| `.mkdir()` | Create directory |
-| `.rmdir()` | Remove an empty directory |
-| `.unlink()` | Delete a file or symlink |
-| `.rename()` | Rename or move a file or directory |
-| `.touch()` | Create an empty file |
-| `.write_text()` | Create or overwrite a text file |
-| `.write_bytes()` | Create or overwrite a binary file |
+| Method / Attribute | Description                                    |
+| ------------------ | ---------------------------------------------- |
+| `Path.cwd()`       | Get current working directory                  |
+| `Path.home()`      | Get current user's home directory              |
+| `Path(__file__)`   | Get path to current Python file                |
+| `Path.resolve()`   | Resolve path into an absolute, normalized path |
+| `.exists()`        | Check if path exists                           |
+| `.is_dir()`        | Check if path is a directory                   |
+| `.is_file()`       | Check if path is a file                        |
+| `.name`            | Get final path component                       |
+| `.parent`          | Get immediate parent directory                 |
+| `.parents`         | Get all parent directories                     |
+| `.parts`           | Get all path components as a tuple             |
+| `.suffix`          | Get file extension                             |
+| `.stem`            | Get filename without extension                 |
+| `.iterdir()`       | Iterate over immediate directory contents      |
+| `.glob()`          | Find matching entries in immediate directory   |
+| `.rglob()`         | Find matching entries recursively              |
+| `.match()`         | Check whether path matches a pattern           |
+| `.mkdir()`         | Create directory                               |
+| `.rmdir()`         | Remove an empty directory                      |
+| `.unlink()`        | Delete a file or symlink                       |
+| `.rename()`        | Rename or move a file or directory             |
+| `.touch()`         | Create an empty file                           |
+| `.write_text()`    | Create or overwrite a text file                |
+| `.write_bytes()`   | Create or overwrite a binary file              |
 
 **Remember:** `pathlib` gives you `Path` objects rather than ordinary strings. This means you can combine paths, inspect their components, and navigate the filesystem using convenient methods without manually manipulating strings.
 
@@ -235,14 +236,14 @@ config.suffix  # File extension, e.g. .txt
 config.stem    # Filename without extension
 ```
 
-| Attribute | Description | Example |
-|---|---|---|
-| `.name` | Final component of the path | `config.txt` |
-| `.parent` | Immediate parent directory | `/home/user` |
-| `.parents` | All parent directories | Sequence of parent paths |
-| `.suffix` | File extension, including the dot | `.txt` |
-| `.stem` | Filename without extension | `config` |
-| `.parts` | Path components as a tuple | `('/', 'home', 'user')` |
+| Attribute  | Description                       | Example                  |
+| ---------- | --------------------------------- | ------------------------ |
+| `.name`    | Final component of the path       | `config.txt`             |
+| `.parent`  | Immediate parent directory        | `/home/user`             |
+| `.parents` | All parent directories            | Sequence of parent paths |
+| `.suffix`  | File extension, including the dot | `.txt`                   |
+| `.stem`    | Filename without extension        | `config`                 |
+| `.parts`   | Path components as a tuple        | `('/', 'home', 'user')`  |
 
 Note: `.suffix` and `.stem` refer to the final filename, not the directory name. For example, `Path("archive.tar.gz").suffix` returns `.gz`, while `.stem` returns `archive.tar`.
 
@@ -280,6 +281,7 @@ Dir: /Users/tamasm/.config/nvim/snippets
 ```
 
 **Important:**
+
 - `.iterdir()` only returns immediate contents.
 - It does not enter subdirectories recursively.
 - Each `item` is itself a `Path` object, so you can use methods like `.name`, `.suffix`, `.is_dir()`, and `.is_file()` on it.
@@ -297,13 +299,13 @@ This finds all `.lua` files inside the `nvim` directory and its subdirectories.
 
 Common patterns:
 
-| Pattern | Meaning |
-|---|---|
-| `"*.lua"` | All Lua files |
-| `"*.py"` | All Python files |
-| `"*.conf"` | All `.conf` files |
+| Pattern     | Meaning                      |
+| ----------- | ---------------------------- |
+| `"*.lua"`   | All Lua files                |
+| `"*.py"`    | All Python files             |
+| `"*.conf"`  | All `.conf` files            |
 | `"config*"` | Names starting with `config` |
-| `"*"` | All entries |
+| `"*"`       | All entries                  |
 
 Use `.glob()` instead of `.rglob()` when you only want to search the immediate directory.
 
@@ -480,11 +482,11 @@ False
 
 Common wildcards:
 
-| Wildcard | Meaning |
-|---|---|
-| `*` | Matches any number of characters |
-| `?` | Matches exactly one character |
-| `[abc]` | Matches one character from the specified set |
+| Wildcard | Meaning                                      |
+| -------- | -------------------------------------------- |
+| `*`      | Matches any number of characters             |
+| `?`      | Matches exactly one character                |
+| `[abc]`  | Matches one character from the specified set |
 
 **Important:** `.match()` matches the path against a pattern, starting from the right-hand end of the path. It is not a general substring search.
 
@@ -518,9 +520,9 @@ folder.mkdir()
 
 **Useful arguments:**
 
-| Argument | Description |
-|---|---|
-| `parents=True` | Creates missing parent directories |
+| Argument        | Description                                            |
+| --------------- | ------------------------------------------------------ |
+| `parents=True`  | Creates missing parent directories                     |
 | `exist_ok=True` | Doesn't raise an error if the directory already exists |
 
 ```python
@@ -579,14 +581,14 @@ Searches only the immediate directory, not its subdirectories.
 
 **Common patterns:**
 
-| Pattern | Meaning |
-|---|---|
-| `"*.txt"` | All `.txt` files |
-| `"*.py"` | All Python files |
-| `"config*"` | Names starting with `config` |
-| `"*.conf"` | All `.conf` files |
+| Pattern       | Meaning                           |
+| ------------- | --------------------------------- |
+| `"*.txt"`     | All `.txt` files                  |
+| `"*.py"`      | All Python files                  |
+| `"config*"`   | Names starting with `config`      |
+| `"*.conf"`    | All `.conf` files                 |
 | `"file?.txt"` | `?` matches exactly one character |
-| `"*"` | All immediate entries |
+| `"*"`         | All immediate entries             |
 
 **Find directories:**
 
@@ -651,10 +653,10 @@ Resolves:
 path.resolve(strict=True)
 ```
 
-| Value | Description |
-|---|---|
-| `strict=False` | Default. Doesn't require the target to exist |
-| `strict=True` | Raises `FileNotFoundError` if the target doesn't exist |
+| Value          | Description                                            |
+| -------------- | ------------------------------------------------------ |
+| `strict=False` | Default. Doesn't require the target to exist           |
+| `strict=True`  | Raises `FileNotFoundError` if the target doesn't exist |
 
 **Example:**
 
@@ -694,12 +696,13 @@ python-test/
 file.touch(exist_ok=True)
 ```
 
-| Value | Behaviour |
-|---|---|
-| `exist_ok=True` | Doesn't raise an error if the file already exists (default) |
-| `exist_ok=False` | Raises `FileExistsError` if the file already exists |
+| Value            | Behaviour                                                   |
+| ---------------- | ----------------------------------------------------------- |
+| `exist_ok=True`  | Doesn't raise an error if the file already exists (default) |
+| `exist_ok=False` | Raises `FileExistsError` if the file already exists         |
 
 **Important:**
+
 - The parent directory must already exist.
 - `.touch()` creates an empty file if it doesn't exist.
 - If the file already exists, `.touch()` updates its modification time by default.
@@ -721,6 +724,7 @@ Hello, world!
 ```
 
 **Important:**
+
 - Creates the file if it doesn't exist.
 - Overwrites the entire contents if the file already exists.
 - The parent directory must already exist.
@@ -745,6 +749,7 @@ file.write_bytes(b"Hello, world!")
 ```
 
 **Important:**
+
 - Creates the file if it doesn't exist.
 - Overwrites existing contents.
 - The parent directory must already exist.
@@ -755,46 +760,46 @@ file.write_bytes(b"Hello, world!")
 
 ### Comparison
 
-| `pathlib` | `os.path` | Description |
-|---|---|---|
-| `Path()` | — | Create a `Path` object |
-| `Path.cwd()` | `os.getcwd()` | Get current working directory |
-| `Path.home()` | `os.path.expanduser("~")` | Get home directory |
-| `/` operator | `os.path.join()` | Join path components |
-| `.exists()` | `os.path.exists()` | Check if path exists |
-| `.is_file()` | `os.path.isfile()` | Check if path is a file |
-| `.is_dir()` | `os.path.isdir()` | Check if path is a directory |
-| `.name` | `os.path.basename()` | Get final path component |
-| `.parent` | `os.path.dirname()` | Get parent directory |
-| `.suffix` | `os.path.splitext()` | Get file extension (with `os.path`, returns a tuple) |
-| `.stem` | `os.path.splitext()` | Get filename without extension (with `os.path`, returns a tuple) |
-| `.resolve()` | `os.path.realpath()` | Resolve absolute path and symbolic links |
-| `.relative_to()` | `os.path.relpath()` | Get relative path (different behaviour) |
+| `pathlib`        | `os.path`                 | Description                                                      |
+| ---------------- | ------------------------- | ---------------------------------------------------------------- |
+| `Path()`         | —                         | Create a `Path` object                                           |
+| `Path.cwd()`     | `os.getcwd()`             | Get current working directory                                    |
+| `Path.home()`    | `os.path.expanduser("~")` | Get home directory                                               |
+| `/` operator     | `os.path.join()`          | Join path components                                             |
+| `.exists()`      | `os.path.exists()`        | Check if path exists                                             |
+| `.is_file()`     | `os.path.isfile()`        | Check if path is a file                                          |
+| `.is_dir()`      | `os.path.isdir()`         | Check if path is a directory                                     |
+| `.name`          | `os.path.basename()`      | Get final path component                                         |
+| `.parent`        | `os.path.dirname()`       | Get parent directory                                             |
+| `.suffix`        | `os.path.splitext()`      | Get file extension (with `os.path`, returns a tuple)             |
+| `.stem`          | `os.path.splitext()`      | Get filename without extension (with `os.path`, returns a tuple) |
+| `.resolve()`     | `os.path.realpath()`      | Resolve absolute path and symbolic links                         |
+| `.relative_to()` | `os.path.relpath()`       | Get relative path (different behaviour)                          |
 
 ### Getting a File Path with `os`
 
-| Function | Description |
-|---|---|
-| `os.path.abspath(file)` | Get the absolute path of a file |
-| `os.path.realpath(file)` | Get the absolute path, resolving symbolic links |
-| `os.path.basename(file)` | Get the filename (including extension) |
-| `os.path.dirname(file)` | Get the directory containing the file |
-| `os.path.exists(file)` | Check if the file or path exists |
-| `os.path.isfile(file)` | Check if the path is a file |
-| `os.path.getsize(file)` | Get file size in bytes |
-| `os.path.getmtime(file)` | Get last modification time (Unix timestamp) |
+| Function                 | Description                                                 |
+| ------------------------ | ----------------------------------------------------------- |
+| `os.path.abspath(file)`  | Get the absolute path of a file                             |
+| `os.path.realpath(file)` | Get the absolute path, resolving symbolic links             |
+| `os.path.basename(file)` | Get the filename (including extension)                      |
+| `os.path.dirname(file)`  | Get the directory containing the file                       |
+| `os.path.exists(file)`   | Check if the file or path exists                            |
+| `os.path.isfile(file)`   | Check if the path is a file                                 |
+| `os.path.getsize(file)`  | Get file size in bytes                                      |
+| `os.path.getmtime(file)` | Get last modification time (Unix timestamp)                 |
 | `os.path.getctime(file)` | Get creation time on Windows / metadata change time on Unix |
-| `os.path.splitext(file)` | Split filename into name and extension |
+| `os.path.splitext(file)` | Split filename into name and extension                      |
 
 ### Key differences
 
-| `pathlib` | `os.path` |
-|---|---|
-| Object-oriented | Function-based |
-| Works with `Path` objects | Primarily works with strings |
-| Uses `/` to join paths | Uses `os.path.join()` |
+| `pathlib`                                            | `os.path`                    |
+| ---------------------------------------------------- | ---------------------------- |
+| Object-oriented                                      | Function-based               |
+| Works with `Path` objects                            | Primarily works with strings |
+| Uses `/` to join paths                               | Uses `os.path.join()`        |
 | Combines path manipulation and filesystem operations | Focuses on path manipulation |
-| Generally more readable | Common in older Python code |
+| Generally more readable                              | Common in older Python code  |
 
 **-- Example: Joining paths --**
 
@@ -827,6 +832,7 @@ You should close the file when you're finished.
 **-- CHANGE --**
 VVVVVVVVVVVVVVV
 Why close files?
+
 - Releases system resources.
 - Ensures buffered data is flushed when writing.
 - Prevents leaving unnecessary open file handles.
@@ -841,17 +847,17 @@ file.close()
 
 ## File modes
 
-| Mode | Description |
-|---|---|
-| `"r"` | Read (default). File must exist. |
-| `"w"` | Write. Creates file or overwrites existing file. |
-| `"a"` | Append. Creates file or adds content to the end. |
-| `"x"` | Exclusive creation. Fails if file already exists. |
-| `"b"` | Binary mode. Used with another mode. |
-| `"t"` | Text mode (default). |
-| `"r+"` | Read and write. File must exist. |
-| `"w+"` | Read and write. Overwrites existing file. |
-| `"a+"` | Read and append. Creates file if missing. |
+| Mode   | Description                                       |
+| ------ | ------------------------------------------------- |
+| `"r"`  | Read (default). File must exist.                  |
+| `"w"`  | Write. Creates file or overwrites existing file.  |
+| `"a"`  | Append. Creates file or adds content to the end.  |
+| `"x"`  | Exclusive creation. Fails if file already exists. |
+| `"b"`  | Binary mode. Used with another mode.              |
+| `"t"`  | Text mode (default).                              |
+| `"r+"` | Read and write. File must exist.                  |
+| `"w+"` | Read and write. Overwrites existing file.         |
+| `"a+"` | Read and append. Creates file if missing.         |
 
 ## `with open()` Context managers
 
@@ -1071,18 +1077,18 @@ with open(path_lib, "r") as file:
 
 #### Arguments
 
-| Argument | Description |
-|---|---|
-| `offset` | Number of bytes to move |
+| Argument | Description                      |
+| -------- | -------------------------------- |
+| `offset` | Number of bytes to move          |
 | `whence` | Reference position to start from |
 
 `whence` accepts three values:
 
-| Value | Meaning |
-|---|---|
-| `0` | Beginning of the file (default) |
-| `1` | Current position |
-| `2` | End of the file |
+| Value | Meaning                         |
+| ----- | ------------------------------- |
+| `0`   | Beginning of the file (default) |
+| `1`   | Current position                |
+| `2`   | End of the file                 |
 
 ```python
 # Notice binary mode
@@ -1143,17 +1149,17 @@ print(file.closed)  # True
 
 ### File object methods
 
-| Method | Description |
-|---|---|
-| `file.close()` | Closes the file |
-| `file.readable()` | Checks if reading is supported |
-| `file.writable()` | Checks if writing is supported |
-| `file.seekable()` | Checks if seeking is supported |
-| `file.flush()` | Flushes the write buffer |
-| `file.fileno()` | Returns the underlying OS file descriptor |
-| `file.truncate()` | Resizes the file |
-| `file.tell()` | Returns current file position |
-| `file.seek()` | Changes file position |
+| Method            | Description                               |
+| ----------------- | ----------------------------------------- |
+| `file.close()`    | Closes the file                           |
+| `file.readable()` | Checks if reading is supported            |
+| `file.writable()` | Checks if writing is supported            |
+| `file.seekable()` | Checks if seeking is supported            |
+| `file.flush()`    | Flushes the write buffer                  |
+| `file.fileno()`   | Returns the underlying OS file descriptor |
+| `file.truncate()` | Resizes the file                          |
+| `file.tell()`     | Returns current file position             |
+| `file.seek()`     | Changes file position                     |
 
 #### `readable()`, `writeable()`, `seekable()`
 
@@ -1202,11 +1208,11 @@ with open("example.txt", "w", encoding="utf-8") as file:
     os.fsync(file.fileno())
 ```
 
-| Operation | What happens |
-|---|---|
-| `write()` | Writes data to the file object's I/O stream |
-| `flush()` | Pushes Python-buffered data to the OS |
-| `os.fsync()` | Requests synchronization with storage |
+| Operation    | What happens                                |
+| ------------ | ------------------------------------------- |
+| `write()`    | Writes data to the file object's I/O stream |
+| `flush()`    | Pushes Python-buffered data to the OS       |
+| `os.fsync()` | Requests synchronization with storage       |
 
 ### `os.fsync()`
 
@@ -1289,6 +1295,7 @@ for byte in data:
 ```
 
 #### `write_bytes()`
+
 ```python
 from pathlib import Path
 
@@ -1346,16 +1353,16 @@ if not path.exists():
     raise FileNotFoundError("The requested file does not exist.")
 ```
 
-| Exception | Description | Example situation |
-|---|---|---|
-| `FileNotFoundError` | File or directory doesn't exist | Opening a missing file |
-| `PermissionError` | Insufficient permissions | Reading a protected file |
-| `IsADirectoryError` | Expected a file, got a directory | Opening a directory as a file |
-| `NotADirectoryError` | Expected a directory, got a file | Accessing a file as a directory |
-| `FileExistsError` | File already exists | Creating a file using `"x"` mode |
-| `OSError` | General operating-system error | Disk or filesystem problems |
-| `UnicodeDecodeError` | Bytes cannot be decoded using the selected encoding | Reading invalid UTF-8 data |
-| `UnicodeEncodeError` | Text cannot be encoded using the selected encoding | Encoding unsupported characters |
-| `ValueError` | Invalid operation or object state | Performing an operation on a closed file |
-| `TypeError` | Incorrect data type | Passing an integer where a string is expected |
-| `IsADirectoryError` | Attempting a file operation on a directory | Writing to a directory path |
+| Exception            | Description                                         | Example situation                             |
+| -------------------- | --------------------------------------------------- | --------------------------------------------- |
+| `FileNotFoundError`  | File or directory doesn't exist                     | Opening a missing file                        |
+| `PermissionError`    | Insufficient permissions                            | Reading a protected file                      |
+| `IsADirectoryError`  | Expected a file, got a directory                    | Opening a directory as a file                 |
+| `NotADirectoryError` | Expected a directory, got a file                    | Accessing a file as a directory               |
+| `FileExistsError`    | File already exists                                 | Creating a file using `"x"` mode              |
+| `OSError`            | General operating-system error                      | Disk or filesystem problems                   |
+| `UnicodeDecodeError` | Bytes cannot be decoded using the selected encoding | Reading invalid UTF-8 data                    |
+| `UnicodeEncodeError` | Text cannot be encoded using the selected encoding  | Encoding unsupported characters               |
+| `ValueError`         | Invalid operation or object state                   | Performing an operation on a closed file      |
+| `TypeError`          | Incorrect data type                                 | Passing an integer where a string is expected |
+| `IsADirectoryError`  | Attempting a file operation on a directory          | Writing to a directory path                   |
