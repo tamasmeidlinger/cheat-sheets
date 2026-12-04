@@ -1366,3 +1366,185 @@ if not path.exists():
 | `ValueError`         | Invalid operation or object state                   | Performing an operation on a closed file      |
 | `TypeError`          | Incorrect data type                                 | Passing an integer where a string is expected |
 | `IsADirectoryError`  | Attempting a file operation on a directory          | Writing to a directory path                   |
+
+# `sys`
+
+## `sys.platform`
+
+`sys.platform` - tells you which operating system platform your Python interpreter is running on.
+
+- Returns a string.
+
+| OS | sys.platform |
+|---|---|
+| Linux | "linux" |
+| Windows | "win32" |
+| macOS | "darwin" |
+
+```python
+import sys
+
+print(sys.platform)
+```
+
+## `sys.argv`
+
+`sys.argv` is a list containing the command-line arguments passed to your Python script.
+
+- `sys.argv[0]` is the script name.
+- `sys.argv[1]` is the first argument.
+- `sys.argv[2]` is the second argument.
+
+Run: `python3 file.py first second third`
+
+```
+['file.py', 'first', 'second', 'third']
+```
+
+## `sys.exit()`
+
+`sys.exit()` tells Python to terminate the current program.
+
+You can also provide an exit code. Check it with `echo $?`
+
+`$?` contains the exit status of the most recently executed command.
+
+```python
+import sys
+
+command_line_args = sys.argv
+
+if len(command_line_args) < 2:
+    sys.exit(1)
+
+print(command_line_args)
+```
+
+# `subprocess`
+
+The `subprocess` module allows Python to start and interact with other programs and processes.
+
+## `subprocess.run()`
+
+| Argument | Purpose |
+|---|---|
+| args | Command and arguments to execute |
+| check | Raise an exception if the process fails |
+| capture_output | Capture stdout and stderr |
+| text | Return captured output as strings |
+| cwd | Set the working directory |
+| env | Set environment variables for the child process |
+| timeout | Maximum time allowed for execution |
+| shell | Execute through a system shell |
+| input | Provide input to the subprocess |
+
+Executes a command and waits for it to finish.
+
+```python
+import sys
+import subprocess
+
+if sys.platform in ("darwin", "linux"):
+    subprocess.run(["ls", "-lh"])
+else:
+    print("No windows support")
+```
+
+### `check=bool`
+
+It controls what happens when the executed program returns a non-zero exit code.
+
+```python
+# If the command fails, Python doesn't automatically raise an exception.
+subprocess.run(["some-command"], check=False)
+
+# Raises a CalledProcessError if the command returns a non-zero exit status.
+subprocess.run(["some-command"], check=True)
+```
+
+## `CompletedProcess`
+
+`subprocess.run()` returns an object called `CompletedProcess`.
+
+| Attribute / Argument | Meaning |
+|---|---|
+| `args` | Command and arguments used |
+| `returncode` | Process exit status |
+| `stdout` | Captured standard output, if requested |
+| `stderr` | Captured standard error, if requested |
+
+Without `text=True`, captured output is returned as `bytes`.
+
+```python
+import sys
+import subprocess
+
+if sys.platform in ("darwin", "linux"):
+    result = subprocess.run(["ls", "-lh"], capture_output=True, text=True)
+    subprocess.run(["clear"])
+    print(type(result))
+    print(result.args)
+    print(result.returncode)
+    print(result.stdout)
+    print(result.stderr)
+else:
+    print("No windows support")
+```
+
+# `time`
+
+The time module provides functions for working with time.
+
+## `sleep()`
+
+It pauses the execution of the current thread for a specified number of seconds.
+
+```python
+import time
+
+print("Waiting 3 seconds")
+time.sleep(3)
+print("Done")
+```
+
+```python
+for num in range(1, 6):
+    print(num)
+    time.sleep(0.5)
+```
+
+## `perf_counter()` - Measuring performance
+
+```python
+import time
+
+start = time.perf_counter()
+
+time.sleep(2)
+
+end = time.perf_counter()
+
+elapsed = end - start
+
+print("END:", end, sep=" ")
+print("START:", start, sep=" ")
+print("ELAPSED:", elapsed, sep=" ")
+print(f"EXECUTED IN: {elapsed:.2f} seconds")
+```
+
+```python
+import time
+
+start = time.perf_counter()
+
+arr = []
+
+for i in range(100_000_000):
+    arr.append(i)
+
+end = time.perf_counter()
+
+elapsed = end - start
+
+print(f"EXECUTED IN: {elapsed:.2f} seconds")
+```
