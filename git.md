@@ -77,6 +77,12 @@ git diff --name-only
 git diff --staged
 ```
 
+#### Compare diffs between two branches
+
+```bash
+git diff branch1..branch2
+```
+
 #### Compare files between commits
 
 ```bash
