@@ -554,6 +554,10 @@ greet(**vars(p))
 
 **clear()** - remove all the elements from the set
 
+### update()
+
+**update()** - add all elements from an iterable
+
 ## Mathematical Set Operations
 
 ### Subset, Superset
