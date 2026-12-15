@@ -1133,3 +1133,377 @@ func addNums3(num1 int, num2 int) int {
 ```
 
 ## Multiple Return Values
+
+```go
+package main
+
+import "fmt"
+
+func addAndSubtract(x int, y int) (add int, subtract int) {
+	add = x + y
+	if x > y {
+		subtract = x - y
+	} else if y > x {
+		subtract = y - x
+	} else {
+		subtract = x - y
+	}
+	return
+}
+
+func exponentiation(x int) (int, int) {
+	exponent2 := x * x
+	exponent3 := x * x * x
+	return exponent2, exponent3
+}
+
+func main() {
+	a, b := addAndSubtract(10, 15)
+	fmt.Println(a, b)
+	e2, e3 := exponentiation(2)
+	fmt.Println(e2, e3)
+}
+```
+
+# Recursion
+
+```go
+package main
+
+import "fmt"
+
+func addXTimes(num int, times int) (result int) {
+	if times == 0 {
+		return 0
+	}
+
+	result = num + addXTimes(num, times-1)
+	return
+}
+
+func main() {
+	result := addXTimes(10, 9)
+	fmt.Println(result)
+}
+```
+
+# Struct
+
+A struct (short for structure) is used to create a collection of members of different data types, into a single variable.
+
+While arrays are used to store multiple values of the same data type into a single variable, structs are used to store multiple values of different data types into a single variable.
+
+A struct can be useful for grouping data together to create records.
+
+## Declare a Struct
+
+```
+type struct_name struct {
+  member1 datatype;
+  member2 datatype;
+  member3 datatype;
+  ...
+}
+```
+
+```go
+type Person struct {
+	name string
+	age int
+	hobby string
+}
+```
+
+## Access Struct Members
+
+```go
+package main
+
+import "fmt"
+
+type Person struct {
+	name  string
+	age   int
+	hobby string
+}
+
+func main() {
+	var pers1 Person
+	var pers2 Person
+
+	pers1.name = "Muci"
+	pers1.age = 10
+	pers1.hobby = "Eating"
+
+	pers2.name = "Ocsi"
+	pers2.age = 9
+	pers2.hobby = "Jumping"
+
+	fmt.Println("Name:", pers1.name)
+	fmt.Println("Age:", pers1.age)
+	fmt.Println("Hobby:", pers1.hobby)
+	fmt.Println()
+	fmt.Println("Name:", pers2.name)
+	fmt.Println("Age:", pers2.age)
+	fmt.Println("Hobby:", pers2.hobby)
+}
+```
+
+## Pass Struct as Function Arguments
+
+```go
+package main
+
+import "fmt"
+
+type Person struct {
+	name  string
+	age   int
+	hobby string
+}
+
+func main() {
+	var pers1 Person
+	var pers2 Person
+
+	pers1.name = "Muci"
+	pers1.age = 10
+	pers1.hobby = "Eating"
+
+	pers2.name = "Ocsi"
+	pers2.age = 9
+	pers2.hobby = "Jumping"
+
+	printPersonInfo(pers1)
+	printPersonInfo(pers2)
+
+}
+
+func printPersonInfo(pers Person) {
+	fmt.Println("Name:", pers.name)
+	fmt.Println("Age:", pers.age)
+	fmt.Println("Hobby:", pers.hobby)
+	fmt.Println()
+}
+```
+
+## Initialize using a struct literal
+
+```go
+package main
+
+import "fmt"
+
+type Person struct {
+	name  string
+	age   int
+	hobby string
+}
+
+func main() {
+	pers1 := Person{
+		name:  "Muci",
+		age:   10,
+		hobby: "Eating",
+	}
+
+	pers2 := Person{
+		name:  "Ocsi",
+		age:   9,
+		hobby: "Jumping",
+	}
+
+	printPersonInfo(pers1)
+	printPersonInfo(pers2)
+
+}
+
+func printPersonInfo(pers Person) {
+	fmt.Println("Name:", pers.name)
+	fmt.Println("Age:", pers.age)
+	fmt.Println("Hobby:", pers.hobby)
+	fmt.Println()
+}
+```
+
+# Maps
+
+Maps are used to store data values in **key:value pairs**.
+
+Each element in a map is a **key:value pair**.
+
+A map is an **unordered** and **changeable collection** that does not allow duplicates.
+
+The length of a map is the number of its elements. You can find it using the `len()` function.
+
+The default value of a map is `nil`.
+
+Maps hold references to an underlying hash table.
+
+Go has multiple ways for creating maps.
+
+## Create Maps
+
+```
+var a = map[KeyType]ValueType{key1:value1, key2:value2,...}
+b := map[KeyType]ValueType{key1:value1, key2:value2,...}
+
+var a = make(map[KeyType]ValueType)
+b := make(map[KeyType]ValueType)
+```
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	pers1 := map[string]string{"name": "Muci", "age": "10"}
+
+	var pers2 = map[string]string{"name": "Ocsi", "age": "9"}
+
+	var pers3 = make(map[string]string)
+	pers3["name"] = "Tamas"
+	pers3["age"] = "25"
+
+	fmt.Printf("pers1:\t%v\n", pers1)
+	fmt.Printf("pers2:\t%v\n", pers2)
+	fmt.Printf("pers2:\t%v\n", pers3)
+}
+```
+
+## Add, Update, Remove Elements
+
+```
+delete(map_name, key)
+```
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	pers1 := map[string]string{"name": "Muci", "age": "9"}
+
+	pers1["hobby"] = "Eating"
+	pers1["gender"] = "male"
+	pers1["age"] = "10"
+
+	fmt.Println(pers1)
+
+	delete(pers1, "gender")
+
+	fmt.Println(pers1)
+}
+```
+
+## Check For Specific Elements in a Map
+
+```
+val, ok :=map_name[key]
+```
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	pers1 := map[string]string{"name": "Muci", "age": "9"}
+
+	val1, ok1 := pers1["name"]
+	val2, ok2 := pers1["gender"]
+
+	// Only checking whether key exists
+	_, ok3 := pers1["hobby"]
+
+	fmt.Println(val1, ok1)
+	fmt.Println(val2, ok2)
+	fmt.Println(ok3)
+	// Muci true
+	//  false
+	// false
+}
+```
+
+## Maps Are References
+
+Maps are references to hash tables.
+
+If two map variables refer to the same hash table, changing the content of one variable affect the content of the other.
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	pers1 := map[string]string{"name": "Muci", "age": "9"}
+
+	pers2 := pers1
+
+	fmt.Println("Before:")
+	fmt.Println(pers1)
+	fmt.Println(pers2)
+	fmt.Println()
+
+	pers2["name"] = "Ocsi"
+
+	fmt.Println("After:")
+	fmt.Println(pers1)
+	fmt.Println(pers2)
+	fmt.Println()
+}
+```
+
+## Iteration over Maps
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	pers1 := map[string]string{"name": "Muci", "age": "9", "hobby": "eating"}
+
+	// No specific order
+	for k, v := range pers1 {
+		fmt.Printf("%v : %v\n", k, v)
+	}
+
+	fmt.Println()
+
+	// Specific order
+	var neededKeys []string
+	neededKeys = append(neededKeys, "name", "age")
+
+	for _, val := range neededKeys {
+		fmt.Printf("%v : %v\n", val, pers1[val])
+	}
+}
+```
+
+## Allowed Key Types
+
+The map key can be of any data type for which the equality operator `==` is defined. These include:
+
+- Booleans
+- Numbers
+- Strings
+- Arrays
+- Pointers
+- Structs
+- Interfaces (as long as the dynamic type supports equality)
+
+Invalid key types are:
+
+- Slices
+- Maps
+- Functions
+
+These types are invalid because the equality operator `==` is not defined for them.
+
+## Allowed Value Types
+
+The map values can be **any** type.
