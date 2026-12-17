@@ -97,6 +97,77 @@ func main() {
 }
 ```
 
+# Type Conversion
+
+```
+type(value)
+```
+
+Use the `strconv` package (standard library).
+
+| Function | Description | Example |
+| -------- | ----------- | ------- |
+| `strconv.Itoa(i)` | Convert `int` to `string` | `strconv.Itoa(42)` → `"42"` |
+| `strconv.Atoi(s)` | Convert `string` to `int` | `strconv.Atoi("42")` → `42, nil` |
+| `strconv.FormatInt(i, base)` | Convert `int64` to string using a base | `strconv.FormatInt(42, 2)` → `"101010"` |
+| `strconv.ParseInt(s, base, bitSize)` | Convert string to `int64` using a base | `strconv.ParseInt("101010", 2, 64)` → `42, nil` |
+| `strconv.FormatUint(i, base)` | Convert `uint64` to string using a base | `strconv.FormatUint(42, 16)` → `"2a"` |
+| `strconv.ParseUint(s, base, bitSize)` | Convert string to `uint64` using a base | `strconv.ParseUint("42", 10, 64)` → `42, nil` |
+| `strconv.FormatFloat(f, fmt, prec, bitSize)` | Convert `float` to string | `strconv.FormatFloat(3.14, 'f', 2, 64)` → `"3.14"` |
+| `strconv.ParseFloat(s, bitSize)` | Convert string to `float64` | `strconv.ParseFloat("3.14", 64)` → `3.14, nil` |
+| `strconv.FormatBool(b)` | Convert `bool` to string | `strconv.FormatBool(true)` → `"true"` |
+| `strconv.ParseBool(s)` | Convert string to `bool` | `strconv.ParseBool("true")` → `true, nil` |
+
+Example:
+
+```go
+package main
+
+import (
+    "fmt"
+    "strconv"
+)
+
+func main() {
+    // STRING → INT
+    age, err := strconv.Atoi("25")
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    fmt.Println(age) // 25
+
+    // INT → STRING
+    ageStr := strconv.Itoa(25)
+    fmt.Println(ageStr) // "25"
+
+    // STRING → FLOAT
+    price, err := strconv.ParseFloat("19.99", 64)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    fmt.Println(price) // 19.99
+
+    // FLOAT → STRING
+    priceStr := strconv.FormatFloat(19.99, 'f', 2, 64)
+    fmt.Println(priceStr) // "19.99"
+
+    // STRING → BOOL
+    active, err := strconv.ParseBool("true")
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    fmt.Println(active) // true
+
+    // BOOL → STRING
+    activeStr := strconv.FormatBool(true)
+    fmt.Println(activeStr) // "true"
+}
+```
+
+
 # Output Function
 
 ## `fmt.Print()`
@@ -1162,6 +1233,30 @@ func main() {
 	fmt.Println(a, b)
 	e2, e3 := exponentiation(2)
 	fmt.Println(e2, e3)
+}
+```
+
+## Variadic Functions
+
+Go supports variadic functions, which accept multiple arguments of the same type.
+
+```go
+func addAll(nums ...int) (result int) {
+	for _, n := range nums {
+		result += n
+	}
+
+	return
+}
+
+func main() {
+	nums := []int{2, 2, 6}
+
+	result1 := addAll(1, 2, 3)
+	result2 := addAll(nums...)
+
+	fmt.Println(result1)
+	fmt.Println(result2)
 }
 ```
 

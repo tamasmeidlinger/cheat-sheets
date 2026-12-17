@@ -1,6 +1,6 @@
 # Go — Next Learning Roadmap
 
-**Starting level:** Beginner to intermediate  
+**Starting level:** Beginner to intermediate
 **Prerequisites:** Go fundamentals, structs, methods, pointers and memory management.
 
 ## Module 1 — Interfaces
