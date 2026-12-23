@@ -722,6 +722,8 @@ func main() {
 }
 ```
 
+`Fprintln` prints to a specified writer, adds newline.
+
 1. `http.HandleFunc()`
 
 Registers a function to handle requests matching a URL pattern.
