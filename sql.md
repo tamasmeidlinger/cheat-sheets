@@ -1,7 +1,9 @@
 ## Todo
 
+- [ ] fCC - Add 'SQL and Bash' topics
 - [ ] Subqueries
 - [ ] foreign keys references syntax
+- [ ] transactions
 - [ ] psql - set password and setup
 - [ ] This stuff:
 
@@ -38,7 +40,6 @@ WITH new_book AS (
 INSERT INTO book_authors (book_id, author_id)
 SELECT id, 2
 FROM new_book;
-
 ```
 
 ## Key Concepts
@@ -635,3 +636,226 @@ CREATE DATABASE database_name;
 ```
 \q
 ```
+
+# SQLite
+
+## Create or open a database
+
+```bash
+sqlite3 data.db
+```
+
+- Opens `data.db` if it exists
+- Creates it if it doesn't
+
+## Commands
+
+SQLite has two types of commands:
+
+1. SQL statements
+2. Dot commands - SQLite CLI-specific commands
+
+| Command             | Purpose                           |
+| ------------------- | --------------------------------- |
+| `.help`             | Show available commands           |
+| `.databases`        | Show attached databases           |
+| `.tables`           | List tables                       |
+| `.schema`           | Show database schema              |
+| `.schema users`     | Show schema for a specific table  |
+| `.headers on`       | Show column names                 |
+| `.mode column`      | Display results in columns        |
+| `.mode box`         | Display results in boxes          |
+| `.mode csv`         | Display results as CSV            |
+| `.output file.txt`  | Redirect output to a file         |
+| `.read file.sql`    | Execute SQL from a file           |
+| `.dump`             | Export database as SQL statements |
+| `.backup backup.db` | Create a database backup          |
+| `.quit`             | Exit SQLite                       |
+
+### Execute SQL without entering the interactive shell
+
+```bash
+sqlite3 data.db "SELECT * FROM students;"
+```
+
+**Execute an entire SQL file:**
+
+```bash
+sqlite3 university.db < schema.sql
+```
+
+## Data Types
+
+PostgreSQL has a traditional static type system. SQLite uses **dynamic typing**.
+
+SQLite has 5 fundamental **storage classes**.
+
+| Storage class | Description            | Example        |
+| ------------- | ---------------------- | -------------- |
+| NULL          | Missing value          | `NULL`         |
+| INTEGER       | Whole numbers          | `42`           |
+| REAL          | Floating-point numbers | `3.14`         |
+| TEXT          | Text                   | `'Alice'`      |
+| BLOB          | Binary data            | Binary content |
+
+Unlike PostgreSQL, SQLite doesn't have a separate `DATE`, `BOOLEAN`, or `VARCHAR` storage class.
+
+### Type affinity
+
+SQLite columns have something called **type affinity**.
+
+Affinity is SQLite's recommendation for which storage class a column should use. It doesn't necessarily enforce that type.
+
+### STRICT tables
+
+SQLite introduced STRICT tables in version 3.37.0.
+
+They provide stricter type enforcement, which is useful when coming from PostgreSQL.
+
+```sql
+CREATE TABLE students (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    age INTEGER,
+    grade REAL
+) STRICT;
+```
+
+### SQLite-specific data types
+
+#### Boolean
+
+PostgreSQL:
+
+```sql
+active BOOLEAN DEFAULT TRUE
+```
+
+SQLite:
+
+```sql
+active INTEGER DEFAULT 1
+```
+
+SQLite represents booleans using integers:
+
+- `0` = FALSE
+- `1` = TRUE
+
+You can still write `TRUE` and `FALSE` in SQL. SQLite interprets them as integer values.
+
+#### Dates and timestamps
+
+SQLite has no dedicated `DATE` or `TIMESTAMP` storage class.
+
+You typically store dates in one of three formats:
+
+| Format | Example |
+|-------|--------|
+| `TEXT` | '2026-12-23' |
+| `REAL` | Julian day number |
+| `INTEGER` | Unix timestamp |
+
+```sql
+INSERT INTO events
+VALUES (1, 'Lecture', '2026-12-23 14:30:00');
+```
+
+**SQLite provides useful date functions:**
+
+```bash
+SELECT date('now');
+
+SELECT datetime('now');
+
+SELECT strftime('%Y-%m-%d', 'now');
+```
+
+#### Primary keys and AUTOINCREMENT
+
+PostgreSQL:
+
+```sql
+id SERIAL PRIMARY KEY
+-- or
+id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
+```
+
+SQLite:
+
+```sql
+CREATE TABLE students (
+    id INTEGER PRIMARY KEY,
+    name TEXT
+);
+```
+
+**`INTEGER PRIMARY KEY` automatically generates an integer ID.**
+
+It aliases SQLite's internal `ROWID`.
+
+With `AUTOINCREMENT`:
+
+```sql
+id INTEGER PRIMARY KEY AUTOINCREMENT
+```
+
+It prevents SQLite from reusing previously allocated `ROWIDs` from deleted rows.
+
+Without `AUTOINCREMENT`, SQLite normally generates a new `ROWID` based on the largest current `ROWID`.
+
+With `AUTOINCREMENT`, SQLite tracks previously used `ROWID`s to ensure they aren't reused.
+
+**Recommendation**: Use `INTEGER PRIMARY KEY` by default. `AUTOINCREMENT` has additional overhead and is rarely necessary.
+
+### Foreign keys
+
+```sql
+CREATE TABLE departments (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+CREATE TABLE employees (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    department_id INTEGER REFERENCES departments(id)
+);
+```
+
+**Foreign key enforcement is disabled by default in many SQLite configurations.**
+
+Enable it explicitly:
+
+```sql
+PRAGMA foreign_keys = ON;
+```
+
+
+Check the setting:
+
+```sql
+PRAGMA foreign_keys;
+```
+
+**This is a per-connection setting, so enable it for every connection that needs foreign key enforcement.**
+
+### PRAGMA - SQLite configuration and introspection
+
+PostgreSQL has system catalogs and configuration settings.
+
+SQLite has something called `PRAGMA`.
+
+`PRAGMA` statements let you inspect and configure SQLite-specific behavior.
+
+Some useful examples:
+
+| PRAGMA                         | Purpose                         |
+| ------------------------------ | ------------------------------- |
+| `PRAGMA foreign_keys;`          | Check foreign key enforcement   |
+| `PRAGMA foreign_keys = ON;`     | Enable foreign keys             |
+| `PRAGMA table_info(students);`  | Inspect table columns           |
+| `PRAGMA database_list;`         | List attached databases         |
+| `PRAGMA journal_mode;`           | Check journaling mode            |
+| `PRAGMA integrity_check;`       | Check database integrity        |
+| `PRAGMA user_version;`           | Read application schema version |

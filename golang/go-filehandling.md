@@ -702,3 +702,284 @@ You can configure:
 - Other HTTP behavior.
 
 A timeout is particularly important because you don't want your application waiting indefinitely for a server.
+
+# HTTP Server
+
+```go
+package main
+
+import (
+	"fmt"
+	"net/http"
+)
+
+func main() {
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, "Hello from home")
+	})
+
+	http.ListenAndServe(":8080", nil)
+}
+```
+
+1. `http.HandleFunc()`
+
+Registers a function to handle requests matching a URL pattern.
+
+```go
+http.HandleFunc("/", handler)
+```
+
+Whenever a request comes in for `/`, Go calls the registered handler.
+
+2. `http.ResponseWriter`
+
+This represents the HTTP response that your server sends back to the client.
+
+You use it to write response data:
+
+```go
+fmt.Fprintln(w, "Hello!")
+```
+
+You can also set status codes and headers:
+
+```go
+w.Header().Set("Content-Type", "text/plain")
+w.WriteHeader(http.StatusCreated)
+fmt.Fprintln(w, "Created")
+```
+
+**Important**: Set the status code before writing the response body. Otherwise, Go automatically sends `200 OK` when the body is first written.
+
+3. `*http.Request`
+
+Contains information about the incoming HTTP request.
+
+Some useful fields:
+
+| Field | Purpose |
+|------|------|
+| `r.Method` | HTTP method (GET, POST, etc.) |
+| `r.URL` | Requested URL |
+| `r.Header` | Request headers |
+| `r.Body` | Request body |
+| `r.Host` | Request host |
+
+4. `http.ListenAndServe()`
+
+Starts the HTTP server and listens for incoming connections.
+
+```go
+http.ListenAndServe(":8080", nil)
+```
+
+- `:8080` tells the server which port to listen on.
+- `nil` tells Go to use the default HTTP request multiplexer (`DefaultServeMux`).
+
+This function blocks while the server is running.
+
+## Handling HTTP methods
+
+You can check the method using `r.Method`:
+
+```go
+http.HandleFunc("/users", func(w http.ResponseWriter, r *http.Request) {
+
+    switch r.Method {
+
+    case http.MethodGet:
+        fmt.Fprintln(w, "Getting users")
+
+    case http.MethodPost:
+        fmt.Fprintln(w, "Creating user")
+
+    default:
+        http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+    }
+
+})
+```
+
+This allows one route to handle multiple HTTP methods.
+
+# Context and cancellation
+
+Go provides the `context` package to manage the lifetime of operations.
+
+It is particularly useful when working with:
+
+- Goroutines.
+- HTTP requests.
+- Database queries.
+- Operations that might take a long time.
+- Tasks that should stop when they're no longer needed.
+The central idea is simple:
+
+**A context allows you to signal that an operation should stop.**
+
+## Creating a context
+
+The two most common starting points are:
+
+```go
+ctx := context.Background()
+```
+
+and
+
+```go
+ctx := context.TODO()
+```
+
+Both create an empty context without a deadline or cancellation.
+
+The difference is convention:
+
+| Function | Purpose |
+|-------|---------|
+| `context.Background()` | Starting point for application-level contexts |
+| `context.TODO()` | Placeholder when you're unsure which context to use |
+
+## Context with cancellation
+
+Let's say you start a goroutine that performs some work.
+
+You want to be able to tell it to stop.
+
+You can use `context.WithCancel()`:
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "time"
+)
+
+func worker(ctx context.Context) {
+    for {
+        select {
+        case <-ctx.Done():
+            fmt.Println("Worker stopped")
+            return
+
+        default:
+            fmt.Println("Working...")
+            time.Sleep(time.Second)
+        }
+    }
+}
+
+func main() {
+    ctx, cancel := context.WithCancel(context.Background())
+
+    go worker(ctx)
+
+    time.Sleep(3 * time.Second)
+
+    cancel()
+    time.Sleep(100 * time.Millisecond)
+}
+```
+
+**1. Create a cancellable context**
+
+```go
+ctx, cancel := context.WithCancel(context.Background())
+```
+
+This returns two things:
+
+- `ctx`: The context passed to the worker.
+- `cancel`: A function that signals cancellation.
+
+**2. Pass the context to the goroutine**
+
+```go
+go worker(ctx)
+```
+
+The worker receives the context and can monitor it.
+
+**3. Monitor cancellation**
+
+```go
+select {
+case <-ctx.Done():
+    return
+default:
+    fmt.Println("Working...")
+}
+```
+
+`ctx.Done()` returns a channel.
+
+When the context is cancelled, that channel is closed.
+
+The worker detects this and returns.
+
+**4. Cancel the operation**
+
+```go
+cancel()
+```
+
+This signals that the context should be cancelled.
+
+**Important**: Calling `cancel()` does not forcibly kill the goroutine. The goroutine must cooperate by checking `ctx.Done()` and stopping its work.
+
+## Context with timeout
+
+Sometimes you don't want an operation running indefinitely.
+
+You can create a context with a timeout:
+
+```go
+ctx, cancel := context.WithTimeout(
+    context.Background(),
+    5*time.Second,
+)
+defer cancel()
+```
+
+This automatically cancels the context after five seconds.
+
+For example:
+
+```go
+select {
+case <-ctx.Done():
+    fmt.Println("Operation timed out")
+}
+```
+
+The `defer cancel()` releases associated resources when you're finished, even if the timeout hasn't occurred.
+
+## Context with deadline
+
+You can also specify an exact time when an operation should stop.
+
+```go
+deadline := time.Now().Add(5 * time.Second)
+
+ctx, cancel := context.WithDeadline(
+    context.Background(),
+    deadline,
+)
+defer cancel()
+```
+
+The difference:
+
+| Function | Cancellation condition |
+|--------|------------|
+| `context.WithCancel()` | Explicitly call `cancel()` |
+| `context.WithTimeout()` | A duration expires |
+| `context.WithDeadline()` | A specific time is reached |
+
+## Remaining
+
+1. Context in HTTP requests
+2. Context values

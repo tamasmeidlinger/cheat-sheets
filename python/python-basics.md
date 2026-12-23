@@ -753,6 +753,27 @@ ranked = sorted(students, key=lambda student: student[1])
 print(ranked)  # [('Muci', 40), ('Anna', 60), ('Tamas', 80)]
 ```
 
+```python
+persons = [
+    ("Tamas", 50, 10),
+    ("Anna", 75, 9),
+    ("Muci", 95, 7),
+    ("Ocsi", 65, 8),
+    ("ShamanKing", 45, 6),
+    ("Aranka", 35, 9),
+    ("Thomas", 50, 10),
+]
+
+# 3rd field first in descending, 2nd in descending, then 1st in ascending
+sorted_by_third = sorted(persons, key=lambda x: (-x[2], -x[1], x[0]))
+
+# 2nd field in desc, 1st in ascending, 3rd in desc
+sorted_by_second = sorted(persons, key=lambda x: (-x[1], x[0], -x[2]))
+
+print(sorted_by_third)
+print(sorted_by_second)
+```
+
 ## range()
 
 **range()** - range(start, stop, step=1)

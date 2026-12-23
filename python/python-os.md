@@ -829,8 +829,6 @@ When you open a file, Python allocates resources to work with it.
 
 You should close the file when you're finished.
 
-**-- CHANGE --**
-VVVVVVVVVVVVVVV
 Why close files?
 
 - Releases system resources.
